@@ -1,11 +1,127 @@
+<template>
+  <div class="relative flex h-full min-h-screen w-full flex-col bg-gradient-shapes overflow-x-hidden font-display sm:max-w-md sm:mx-auto sm:border-x sm:border-slate-800 shadow-2xl">
+    
+    <!-- App Bar -->
+    <div class="flex items-center p-4 pb-2 justify-between z-10 sticky top-0 glass-panel border-x-0 border-t-0 border-b">
+      <button aria-label="Menu" class="flex size-12 shrink-0 items-center justify-center rounded-full glass-button hover:bg-white/10">
+        <span class="material-symbols-outlined text-white">menu</span>
+      </button>
+      <h2 class="text-white text-lg font-bold leading-tight tracking-tight flex-1 text-center">GlassCalc Vue</h2>
+      <button aria-label="Settings" class="flex size-12 shrink-0 items-center justify-center rounded-full glass-button hover:bg-white/10">
+        <span class="material-symbols-outlined text-white">settings</span>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto pb-6 px-4 space-y-6 pt-4 z-10">
+      
+      <!-- Mini List Widget (Mostrando o estado atual reativo) -->
+      <div class="flex flex-wrap gap-3">
+        <div class="glass-panel flex min-w-[90px] flex-1 basis-[fit-content] flex-col gap-2 rounded-xl p-3 items-center text-center">
+          <p class="text-white tracking-tight text-xl font-bold leading-tight">{{ num1 }}</p>
+          <div class="flex items-center gap-2"><p class="text-slate-300 text-xs font-medium uppercase tracking-wider">A</p></div>
+        </div>
+        <div class="glass-panel flex min-w-[70px] flex-1 basis-[fit-content] flex-col gap-2 rounded-xl p-3 items-center text-center">
+          <p class="text-primary tracking-tight text-2xl font-bold leading-tight">{{ operation }}</p>
+          <div class="flex items-center gap-2"><p class="text-slate-300 text-xs font-medium uppercase tracking-wider">Op</p></div>
+        </div>
+        <div class="glass-panel flex min-w-[90px] flex-1 basis-[fit-content] flex-col gap-2 rounded-xl p-3 items-center text-center">
+          <p class="text-white tracking-tight text-xl font-bold leading-tight">{{ num2 }}</p>
+          <div class="flex items-center gap-2"><p class="text-slate-300 text-xs font-medium uppercase tracking-wider">B</p></div>
+        </div>
+      </div>
+
+      <!-- Main Calculator Interface (Adaptada para Inputs em vez de Keypad) -->
+      <div class="glass-panel rounded-3xl p-5 flex flex-col gap-5 mt-4">
+        
+        <!-- Display de Resultado -->
+        <div class="flex flex-col items-end gap-1 px-2 py-2 mb-2 border-b border-white/10 pb-4">
+          <p class="text-slate-400 text-lg font-medium tracking-wide">{{ num1 || 0 }} {{ operation }} {{ num2 || 0 }}</p>
+          <p class="text-white text-5xl font-light tracking-tight overflow-x-auto w-full text-right pb-1 scrollbar-hide">{{ formattedResult }}</p>
+        </div>
+
+        <!-- Formulários de Entrada Glassmorphism -->
+        <div class="flex flex-col gap-4">
+          <!-- Input 1 -->
+          <div>
+            <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2 pl-1">Primeiro Número</label>
+            <input 
+              type="number" 
+              v-model.number="num1"
+              class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-4 text-xl text-white focus:border-primary focus:ring-1 focus:ring-primary focus:bg-white/10 outline-none transition-all placeholder:text-slate-600 glass-button"
+              placeholder="Digite o número 1"
+            />
+          </div>
+
+          <!-- Select Operator -->
+          <div>
+            <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2 pl-1">Operação</label>
+            <div class="relative">
+              <select 
+                v-model="operation"
+                class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-4 text-xl text-white appearance-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-white/10 outline-none transition-all glass-button cursor-pointer"
+              >
+                <option value="+" class="bg-slate-800 text-white">Soma (+)</option>
+                <option value="-" class="bg-slate-800 text-white">Subtração (-)</option>
+                <option value="*" class="bg-slate-800 text-white">Multiplicação (×)</option>
+                <option value="/" class="bg-slate-800 text-white">Divisão (÷)</option>
+              </select>
+              <!-- Icone customizado para o select -->
+              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-400">
+                <span class="material-symbols-outlined">expand_more</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Input 2 -->
+          <div>
+            <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2 pl-1">Segundo Número</label>
+            <input 
+              type="number" 
+              v-model.number="num2"
+              class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-4 text-xl text-white focus:border-primary focus:ring-1 focus:ring-primary focus:bg-white/10 outline-none transition-all placeholder:text-slate-600 glass-button"
+              placeholder="Digite o número 2"
+            />
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Historico Decorativo -->
+      <div class="glass-panel rounded-2xl overflow-hidden mt-2">
+        <div class="px-4 py-3 border-b border-white/10 flex justify-between items-center bg-white/5">
+          <h3 class="text-sm font-semibold text-white">Cálculo Atual</h3>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-4 px-4 min-h-[64px] py-2 justify-between hover:bg-white/5 transition-colors cursor-pointer">
+            <div class="flex items-center gap-4">
+              <div class="flex items-center justify-center rounded-full bg-primary/20 text-primary shrink-0 size-10">
+                <span class="material-symbols-outlined text-[20px]">calculate</span>
+              </div>
+              <div class="flex flex-col justify-center">
+                <p class="text-white text-sm font-medium leading-normal line-clamp-1">Resultado em Tempo Real</p>
+                <p class="text-slate-400 text-xs font-normal leading-normal line-clamp-1">{{ num1 || 0 }} {{ operation }} {{ num2 || 0 }} = {{ formattedResult }}</p>
+              </div>
+            </div>
+            <button aria-label="Use value" class="text-slate-400 hover:text-white">
+              <span class="material-symbols-outlined text-[20px]">south_east</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</template>
+
 <script setup>
 import { ref, computed } from 'vue';
 
-const num1 = ref(0);
-const num2 = ref(0);
+const num1 = ref(142);
+const num2 = ref(3.14);
 const operation = ref('+');
 
 const result = computed(() => {
+    // Tratando valores caso o input fiqye vazio
     const n1 = parseFloat(num1.value) || 0;
     const n2 = parseFloat(num2.value) || 0;
 
@@ -31,139 +147,3 @@ const formattedResult = computed(() => {
         : parseFloat(result.value.toFixed(8));
 });
 </script>
-
-<template>
-  <div class="app-container">
-    <h1 class="title">Calculadora Vue</h1>
-
-    <div class="input-group">
-        <label for="num1">Primeiro Número</label>
-        <input 
-            type="number" 
-            id="num1" 
-            v-model.number="num1" 
-            class="input-field" 
-            placeholder="0"
-        >
-    </div>
-
-    <div class="input-group">
-        <label for="operation">Operação</label>
-        <select 
-            id="operation" 
-            v-model="operation" 
-            class="select-field"
-        >
-            <option value="+">Soma (+)</option>
-            <option value="-">Subtração (-)</option>
-            <option value="*">Multiplicação (×)</option>
-            <option value="/">Divisão (÷)</option>
-        </select>
-    </div>
-
-    <div class="input-group">
-        <label for="num2">Segundo Número</label>
-        <input 
-            type="number" 
-            id="num2" 
-            v-model.number="num2" 
-            class="input-field" 
-            placeholder="0"
-        >
-    </div>
-
-    <div class="result-container">
-        <div class="result-label">Resultado</div>
-        <p class="result-value">{{ formattedResult }}</p>
-    </div>
-  </div>
-</template>
-
-<style scoped>
-.app-container {
-    background-color: #ffffff;
-    padding: 2.5rem;
-    border-radius: 20px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
-    width: 100%;
-    max-width: 400px;
-    transition: transform 0.3s ease;
-}
-
-.title {
-    text-align: center;
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: #2c3e50;
-    margin-bottom: 2rem;
-    margin-top: 0;
-}
-
-.input-group {
-    margin-bottom: 1.5rem;
-}
-
-.input-group label {
-    display: block;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: #64748b;
-    margin-bottom: 0.5rem;
-}
-
-.input-field, .select-field {
-    width: 100%;
-    padding: 0.875rem 1rem;
-    font-size: 1.1rem;
-    border: 2px solid #e2e8f0;
-    border-radius: 10px;
-    background-color: #f8fafc;
-    color: #1e293b;
-    outline: none;
-    transition: all 0.2s ease;
-    box-sizing: border-box;
-    font-family: 'Inter', sans-serif;
-}
-
-.input-field:focus, .select-field:focus {
-    border-color: #3b82f6;
-    background-color: #ffffff;
-    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
-}
-
-.select-field {
-    cursor: pointer;
-    appearance: none;
-    background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2364748b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E');
-    background-repeat: no-repeat;
-    background-position: right 1rem top 50%;
-    background-size: 0.65rem auto;
-    padding-right: 2.5rem;
-}
-
-.result-container {
-    margin-top: 2rem;
-    padding: 1.5rem;
-    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-    border-radius: 12px;
-    text-align: center;
-    border: 1px solid #bfdbfe;
-}
-
-.result-label {
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: #3b82f6;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.5rem;
-}
-
-.result-value {
-    font-size: 2.5rem;
-    font-weight: 700;
-    color: #1e3a8a;
-    margin: 0;
-    word-break: break-all;
-}
-</style>
